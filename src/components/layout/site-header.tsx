@@ -3,6 +3,7 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { CartDrawer } from "@/features/cart/components/cart-drawer";
 import { HeaderCurrency } from "@/features/currency/components/header-currency";
+import { IntroButton } from "@/features/home/components/intro-button";
 import { HeaderSearch } from "@/features/search/components/header-search";
 import { cn } from "@/lib/utils";
 import { HeaderScrolled } from "./header-scrolled";
@@ -12,6 +13,23 @@ import { headerAssets, type HeaderTone } from "./site-header-assets";
 
 const navLink =
   "text-body-4 tracking-[0.1em] uppercase transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current";
+
+const worldButton =
+  "hidden h-9 cursor-pointer items-center gap-3 rounded-[5px] bg-primary pr-1 pl-4 text-body-4 font-semibold tracking-[0.1em] text-white uppercase transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:flex";
+
+/** The logo's four-point star, in the current text colour. */
+function StarMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 15.9018 24.1393"
+      aria-hidden
+      className={className}
+      fill="currentColor"
+    >
+      <path d="M10.0499 7.11762L8.07771 0.0958382C8.0418 -0.0319461 7.86075 -0.0319461 7.82483 0.0958382L5.85261 7.11762C5.83428 7.18237 5.78419 7.23343 5.71945 7.25249L0.0940058 8.91637C-0.0313353 8.95351 -0.0313353 9.13114 0.0940058 9.16828L5.69526 10.8251C5.76807 10.8466 5.82207 10.9084 5.8333 10.9834L7.82117 24.0277C7.84389 24.1765 8.05817 24.1765 8.08089 24.0277L10.0688 10.9834C10.0802 10.9084 10.134 10.8466 10.2068 10.8251L15.8078 9.16828C15.9332 9.13114 15.9332 8.95351 15.8078 8.91637L10.1826 7.25249C10.1181 7.23343 10.0678 7.18237 10.0495 7.11762H10.0499Z" />
+    </svg>
+  );
+}
 
 const iconButton =
   "flex items-center justify-center transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current";
@@ -146,6 +164,12 @@ export function SiteHeader({
             "col-start-3 row-start-1 flex items-center gap-2.5 justify-self-end md:order-none md:gap-5 md:justify-self-auto",
           )}
         >
+          <IntroButton className={worldButton}>
+            Switchblade World
+            <span className="flex size-7 items-center justify-center rounded-[3px] bg-white text-primary">
+              <StarMark className="h-3.5 w-auto" />
+            </span>
+          </IntroButton>
           <HeaderCurrency className={iconButton} />
           <HeaderSearch
             icon={

@@ -1,11 +1,13 @@
 import { SiteHeader } from "@/components/layout/site-header";
 import { PageTransition } from "@/components/layout/page-transition";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { IntroSplash } from "@/features/home/components/intro-splash";
 
 /** Home: the white header overlays the full-bleed hero and stays at the top. */
 export default function HomeLayout({ children }: LayoutProps<"/">) {
   return (
     <>
+      <IntroSplash />
       <div className="relative flex-1">
         <SiteHeader
           tone="white"

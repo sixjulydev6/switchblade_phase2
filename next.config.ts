@@ -67,6 +67,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   typedRoutes: true,
+  // Dev only: lets http://127.0.0.1 load the dev scripts too (localhost is
+  // allowed by default). Without it the page never hydrates there.
+  allowedDevOrigins: ["127.0.0.1"],
   experimental: {
     // The storefront and the Payload admin have separate root layouts, so
     // unmatched URLs need app/global-not-found.tsx.

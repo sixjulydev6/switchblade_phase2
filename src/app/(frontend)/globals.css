@@ -373,6 +373,11 @@ html:has(dialog[open]:modal) {
   overflow: hidden;
 }
 
+/* …and behind the home page's intro splash. */
+html:has([data-intro-open]) {
+  overflow: hidden;
+}
+
 /* …and behind the open cart drawer. */
 html:has([data-cart-open]) {
   overflow: hidden;

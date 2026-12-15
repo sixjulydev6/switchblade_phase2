@@ -205,25 +205,30 @@ export function SizeGuideDialog({
 
         {/* Body outline, or the fit render once the size is found */}
         <aside className="hidden w-[32%] shrink-0 flex-col bg-card md:flex">
-          <div className={cn("relative flex-1", previewImage && "bg-black")}>
-            {previewImage ? (
-              <Image
-                key={`${preview!.size}-${preview!.height.key}`}
-                src={previewImage}
-                alt={previewAlt}
-                fill
-                sizes="320px"
-                className="object-contain"
-              />
-            ) : (
-              <Image
-                src={bodyOutline}
-                alt=""
-                fill
-                sizes="320px"
-                className="object-contain"
-              />
-            )}
+          {/* Inset so neither figure touches the panel's edges. The box has a
+              fixed height (on all but short screens) so the outline and the
+              fit render match in size, however tall the text below is. */}
+          <div className="flex min-h-0 flex-1 items-start px-6 pt-6 pb-2">
+            <div className="relative h-full max-h-[480px] w-full">
+              {previewImage ? (
+                <Image
+                  key={`${preview!.size}-${preview!.height.key}`}
+                  src={previewImage}
+                  alt={previewAlt}
+                  fill
+                  sizes="320px"
+                  className="object-contain"
+                />
+              ) : (
+                <Image
+                  src={bodyOutline}
+                  alt=""
+                  fill
+                  sizes="320px"
+                  className="object-contain"
+                />
+              )}
+            </div>
           </div>
           <div className="flex flex-col gap-3 border-t border-stroke px-5 py-5 md:px-7 md:py-7">
             {preview ? (
@@ -410,7 +415,7 @@ export function SizeGuideDialog({
                           src={previewImage}
                           alt={previewAlt}
                           sizes="80px"
-                          className="h-40 w-20 bg-black object-contain md:hidden"
+                          className="h-40 w-20 bg-card object-contain md:hidden"
                         />
                       )}
                     </div>

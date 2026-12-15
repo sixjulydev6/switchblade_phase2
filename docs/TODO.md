@@ -101,6 +101,81 @@ security audit (2 Nov 2026, unverified leads; evidence in
 `~/security-audit-skill/swithblade-phase2/run-1/`). `CRON_SECRET`, Upstash and
 the hourly safety net above are prerequisites for several of these.
 
+### Security audit, 28 Nov 2026 (verified)
+
+Full report, with traces and fix code, in
+`~/security-audit-skill/swithblade-phase2/run-2/` (`REPORT.md`,
+`FINDINGS-DETAIL.md`, `NEEDS-VALIDATION.md`). Commit `ec80a06`. Local QA
+passed (typecheck, lint, format, 409 tests). Some items below also appear
+further down; this list is the order to fix them in.
+
+- [ ] **Medium: admin dashboard readable without the authenticator code.**
+      A staff session that has only entered the password can send a crafted
+      RSC request that skips the TOTP redirect. It then sees the 8 latest
+      orders (customer emails, amounts), 30-day revenue and counts. Fix in
+      `src/payload/admin/dashboard.tsx`: read with `overrideAccess: false`
+      and redirect to verify-totp on Forbidden. Do the same for the
+      StoreSwitcher and VariantOptionsField reads.
+- [ ] **Medium: anonymous stock-hold lockout.** Same as "Cap held quantity"
+      below, now confirmed. Fix in `src/features/stock/repository.ts`: cap
+      units per SKU per checkout, cap guest holds per IP, and make the
+      checkout rate limit fail closed.
+- [ ] **Delete `src/app/(frontend)/auth/confirm/route.ts`** (login CSRF,
+      see below). Nothing in the app links to it.
+- [ ] **One rule for email linking: "link by email only when confirmed and
+      unlinked".** Apply it in the `auth.users` trigger,
+      `getSignedInCustomer` (its email fallback can return a row linked to
+      another Supabase user) and `findOrCreateCustomer` (a guest's typed
+      email writes an order, address and blank profile fields into a
+      registered account). Covers the two "Accounts and sign-in" items
+      below.
+- [ ] **Low: coupon limits checked only at checkout start.** Usage limit,
+      end date and pause aren't re-checked when the payment is recorded, so
+      several open checkouts can all use a single-use coupon. Re-check under
+      the promotion lock in `src/features/checkout/repository.ts`.
+- [ ] **Old Razorpay orders payable at stale prices.** Same as "Late
+      payment after the hold expires" below. Reject payments on orders older
+      than the hold. First try paying an old order in Razorpay test mode.
+- [ ] **Low: open redirect `/account?next=/.//evil.example`.**
+      `safeNextPath` in `src/features/auth/redirect.ts` returns
+      `//evil.example`. Re-check the normalised path for `//` and `\`; add a
+      test.
+- [ ] **Low: Magic Checkout coupon guessing.** The rate-limit key uses the
+      caller's spelling of the order id. In
+      `src/features/checkout/magic-promotions.ts`, resolve the order first,
+      then limit by the real order id plus the creator IP saved on the order.
+- [ ] **Rate limits fail open** on any Redis error, not only when Upstash is
+      missing. Make sign-in, OTP and checkout limits fail closed.
+- [ ] **Courier webhook: check the Shiprocket order id.** Events are
+      applied by order number only. Match the Shiprocket order this app
+      created. Matters if the Shiprocket account has orders from other
+      channels or entered by hand.
+- [ ] **Owner checks in dashboards:**
+  - Supabase → Authentication → **Confirm email** is ON (most important),
+    and **Secure email change** and **Secure password change** are ON.
+  - Supabase → API: `payload` is **not** in the exposed schemas. In the SQL
+    editor, `select has_schema_privilege('anon','payload','USAGE');` returns
+    `false`. `public.products` RLS allows published rows only.
+  - Upstash vars set for **Production** in Vercel (see above).
+- [ ] **Hardening (not vulnerabilities):**
+  - Supabase `sb-*` cookies `secure`; nonce-based CSP instead of
+    `'unsafe-inline'`.
+  - `payload-token` cookie `secure: true` in production.
+  - GraphQL `maxComplexity`; cap REST `limit` / `depth` for anonymous
+    callers.
+  - Users `access.unlock: isSuperAdmin` (any member can unlock any account
+    now).
+  - Move `GET /api/marketing-emails/:id/status` to POST (it changes state).
+  - `fulfillments.trackingUrl`: allow http(s) only.
+  - Drop `public.search_products` or revoke its anon grant.
+  - `personalize()`: don't expand `$&` in first names. Unsubscribe tokens:
+    own secret, expiry.
+  - Shiprocket serviceability cache: add eviction. A re-sent DELIVERED
+    event shouldn't extend the return window.
+  - `pnpm audit` or Dependabot in CI; pin actions and the Postgres image by
+    SHA.
+  - The mobile admin block is CSS only (cosmetic, not access control).
+
 ### Payments (most important)
 
 - [x] **Capture inside the order lock.** (16 Nov: capture now runs under
