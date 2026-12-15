@@ -13,6 +13,14 @@ let dismissed = false;
 
 const SHOW_EVENT = "switchblade:show-intro";
 
+/*
+ * The image's own Collaborate button, in image pixels (intro-splash.png is
+ * 2576 wide): "Shop the collection" takes its height and vertical centre.
+ */
+const IMAGE_WIDTH = 2576;
+const COLLABORATE_TOP = 21;
+const COLLABORATE_HEIGHT = 64;
+
 /**
  * Brings the intro back (the header's "Switchblade World" button). On the
  * home page it fades in over the shop; elsewhere, call it before navigating
@@ -55,16 +63,19 @@ export function IntroSplash() {
   }, [state]);
 
   /*
-   * From md up, the button sits exactly on the header's "Switchblade World"
-   * button (same box, same spot), so closing or reopening the intro swaps
-   * one for the other in place. Written to the DOM directly: it follows the
+   * From md up, the button sits on the header's "Switchblade World" button
+   * (same left edge and width), so closing or reopening the intro swaps one
+   * for the other in place; its height and top match the image's Collaborate
+   * button beside it, which scales with the image. Written to the DOM directly: it follows the
    * header's layout, not React state.
    */
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const imageBoxRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const button = buttonRef.current;
+    const imageBox = imageBoxRef.current;
     const target = document.querySelector<HTMLElement>("[data-world-button]");
-    if (!button || !target) return;
+    if (!button || !imageBox || !target) return;
     const place = () => {
       const rect = target.getBoundingClientRect();
       const visible = rect.width > 0 && window.innerWidth >= 768;
@@ -73,17 +84,20 @@ export function IntroSplash() {
         delete button.dataset.placed;
         return;
       }
+      const image = imageBox.getBoundingClientRect();
+      const scale = image.width / IMAGE_WIDTH;
       Object.assign(button.style, {
-        top: `${rect.top}px`,
+        top: `${image.top + COLLABORATE_TOP * scale}px`,
         left: `${rect.left}px`,
         width: `${rect.width}px`,
-        height: `${rect.height}px`,
+        height: `${COLLABORATE_HEIGHT * scale}px`,
       });
       button.dataset.placed = "";
     };
     place();
     const observer = new ResizeObserver(place);
     observer.observe(target);
+    observer.observe(imageBox);
     window.addEventListener("resize", place);
     return () => {
       observer.disconnect();
@@ -103,7 +117,7 @@ export function IntroSplash() {
         state === "leaving" && "pointer-events-none opacity-0",
       )}
     >
-      <div className="relative">
+      <div ref={imageBoxRef} className="relative">
         <Image
           src={introImage}
           alt="Switchblade: Anything but everything"
@@ -126,8 +140,9 @@ export function IntroSplash() {
             // on white: black outline.
             "mx-auto mt-8 h-12 gap-4 rounded-[10px] border-black px-5 text-[15px] text-black hover:bg-black hover:text-white focus-visible:outline-black",
             // On the image's blue top bar: white outline, filling white on
-            // hover. Same type and box as the header's "Switchblade World",
-            // placed over it (above); hidden until placed.
+            // hover. Same type, left edge and width as the header's
+            // "Switchblade World", the Collaborate button's height (above);
+            // hidden until placed.
             "md:invisible md:fixed md:m-0 md:justify-between md:gap-3 md:rounded-[5px] md:border-white md:pr-3 md:pl-4 md:text-body-4 md:font-semibold md:tracking-[0.1em] md:text-white md:hover:bg-white md:hover:text-black md:focus-visible:outline-white md:data-placed:visible",
           )}
         >
