@@ -107,10 +107,11 @@ export function ProductCard({
             colors: product.colors,
             sizes: product.sizes,
           }}
-          iconClassName="size-5"
+          iconClassName="size-[18px] md:size-5"
           // Above the card-wide link; shown on hover or keyboard focus, and
-          // always on touch screens, which have no hover.
-          className="absolute top-2 right-2 z-10 flex size-9 items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 md:top-3 md:right-3 pointer-coarse:opacity-100"
+          // always on touch screens, which have no hover. On phones it sits on
+          // a white chip so it stays legible over the photo.
+          className="absolute top-2 right-2 z-10 flex size-8 items-center justify-center rounded-full bg-white/90 opacity-0 shadow-[0_1px_4px_rgba(0,0,0,0.12)] backdrop-blur-sm group-hover:opacity-100 focus-visible:opacity-100 md:top-3 md:right-3 md:size-9 md:rounded-none md:bg-transparent md:shadow-none md:backdrop-blur-none pointer-coarse:opacity-100"
         />
         {product.highlighted && (
           <StarBadge className="absolute top-4 left-4 h-[44px] w-[29px]" />
@@ -130,9 +131,11 @@ export function ProductCard({
             // Above the card-wide link; shown on hover or keyboard focus, and
             // always on touch screens, which have no hover.
             className={cn(
-              "absolute right-3 bottom-3 z-10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 md:right-3.5 md:bottom-3.5 pointer-coarse:opacity-100",
-              mobileGrid &&
-                "right-2 bottom-2 size-7 md:right-3.5 md:bottom-3.5 md:size-[52px]",
+              "absolute right-2 bottom-2 z-10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 md:right-3.5 md:bottom-3.5 pointer-coarse:opacity-100",
+              // Phones: a white chip matching the heart, so it doesn't blend
+              // into (or crowd) the garment. Tablet up keeps the blue square.
+              "size-8 rounded-full bg-white/90 text-black shadow-[0_1px_4px_rgba(0,0,0,0.12)] backdrop-blur-sm focus-visible:outline-primary [&_svg]:size-[18px]",
+              "md:size-[52px] md:rounded-none md:bg-primary md:text-white md:shadow-none md:backdrop-blur-none md:focus-visible:outline-white md:[&_svg]:size-[22px]",
             )}
           />
         )}

@@ -179,7 +179,9 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
               aria-label={`Show photo ${i + 1}`}
               aria-current={i === currentIndex}
               className={cn(
-                "relative aspect-[4/5] min-w-0 flex-1 overflow-hidden bg-card",
+                // Fixed width, so two or three photos stay the same small
+                // size as four (plus "+N MORE") instead of stretching.
+                "relative aspect-[4/5] w-[18%] shrink-0 overflow-hidden bg-card",
                 focusRing,
               )}
             >
